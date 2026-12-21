@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from dataclasses import dataclass
 from datetime import date
 from typing import Any, Protocol
@@ -80,8 +81,7 @@ def _bm25_score(query_tokens: list[str], doc_tokens: list[str], df: dict[str, in
         if freq == 0:
             continue
         doc_freq = df.get(token, 0)
-        idf = max(0.0, (n_docs - doc_freq + 0.5) / (doc_freq + 0.5))
-        idf = float(__import__("math").log(1.0 + idf))
+        idf = math.log(1.0 + (n_docs - doc_freq + 0.5) / (doc_freq + 0.5))
         denom = freq + k1 * (1 - b + b * dl / max(avgdl, 1.0))
         score += idf * (freq * (k1 + 1) / denom)
     return score
