@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
-FRONT_MATTER_RE = re.compile(r"^(document_type|section|date|domain|source)\s*:\s*(.+)$", re.I)
+FRONT_MATTER_RE = re.compile(r"^(document_type|section|date|domain|source)\s*:\s*(.+)$", re.IGNORECASE)
 
 
 @dataclass
@@ -119,7 +119,7 @@ def _window_chunks(text: str, chunk_size: int, overlap: int) -> list[str]:
 
 
 def _chunk_id(document_id: str, index: int, content: str) -> str:
-    digest = hashlib.sha256(f"{document_id}:{index}:{content}".encode("utf-8")).hexdigest()[:12]
+    digest = hashlib.sha256(f"{document_id}:{index}:{content}".encode()).hexdigest()[:12]
     return f"{document_id}:{index}:{digest}"
 
 

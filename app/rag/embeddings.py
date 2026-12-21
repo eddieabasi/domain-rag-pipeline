@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import logging
 import math
 import re
@@ -12,7 +13,7 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-TOKEN_RE = re.compile(r"[a-z0-9]+(?:[./_-][a-z0-9]+)*", re.I)
+TOKEN_RE = re.compile(r"[a-z0-9]+(?:[./_-][a-z0-9]+)*", re.IGNORECASE)
 
 
 class EmbeddingClient(Protocol):
@@ -63,7 +64,7 @@ class HashingEmbedder:
     def _embed(self, text: str) -> list[float]:
         vector = [0.0] * self.dim
         tokens = tokenize(text)
-        features = tokens + [f"{a}_{b}" for a, b in zip(tokens, tokens[1:])]
+        features = tokens + [f"{a}_{b}" for a, b in itertools.pairwise(tokens)]
         for feature in features:
             index = _stable_hash(feature) % self.dim
             sign = 1.0 if _stable_hash(f"sign:{feature}") % 2 == 0 else -1.0
@@ -97,8 +98,8 @@ class VertexEmbeddingClient:
         if self._model is not None:
             return
         try:
-            from vertexai.language_models import TextEmbeddingModel  # type: ignore[import-not-found]
             import vertexai  # type: ignore[import-not-found]
+            from vertexai.language_models import TextEmbeddingModel  # type: ignore[import-not-found]
         except ImportError as exc:
             raise RuntimeError(
                 "Vertex embeddings require the optional extra: uv sync --extra vertex"

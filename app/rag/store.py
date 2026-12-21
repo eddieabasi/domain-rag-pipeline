@@ -61,9 +61,7 @@ def matches_filters(chunk: Chunk, filters: MetadataFilter | None) -> bool:
         return False
     if filters.date_from and (chunk.date is None or chunk.date < filters.date_from):
         return False
-    if filters.date_to and (chunk.date is None or chunk.date > filters.date_to):
-        return False
-    return True
+    return not (filters.date_to and (chunk.date is None or chunk.date > filters.date_to))
 
 
 def _bm25_score(query_tokens: list[str], doc_tokens: list[str], df: dict[str, int], n_docs: int, avgdl: float) -> float:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date as Date
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 class DocumentMetadata(BaseModel):
     document_type: str | None = None
     section: str | None = None
-    date: date | None = None
+    date: Date | None = None
     domain: str | None = None
     source: str | None = None
     extra: dict[str, Any] = Field(default_factory=dict)
@@ -23,7 +23,7 @@ class IngestDocument(BaseModel):
     content: str
     document_type: str | None = None
     section: str | None = None
-    date: date | None = None
+    date: Date | None = None
     domain: str | None = "advertising"
     source: str | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
@@ -45,8 +45,8 @@ class MetadataFilter(BaseModel):
     section: str | None = None
     domain: str | None = None
     source: str | None = None
-    date_from: date | None = None
-    date_to: date | None = None
+    date_from: Date | None = None
+    date_to: Date | None = None
 
 
 class RetrieveRequest(BaseModel):
@@ -62,7 +62,7 @@ class SourceMetadata(BaseModel):
     title: str
     document_type: str | None = None
     section: str | None = None
-    date: date | None = None
+    date: Date | None = None
     source: str | None = None
     score: float
     vector_score: float | None = None

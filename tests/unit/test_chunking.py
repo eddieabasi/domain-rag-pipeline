@@ -2,7 +2,6 @@ from datetime import date
 
 from app.rag.chunking import chunk_document, parse_front_matter, split_sections
 
-
 SAMPLE = """# Frequency Capping Rules
 
 document_type: rule

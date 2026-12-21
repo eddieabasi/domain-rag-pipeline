@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
+from app.models.schemas import IngestDocument
 from app.rag.embeddings import HashingEmbedder, cosine_similarity
 from app.rag.ingest import ingest_documents, load_documents_from_dir, seed_sample_documents
 from app.rag.store import InMemoryChunkStore
-from app.models.schemas import IngestDocument
 
 
 @pytest.mark.asyncio

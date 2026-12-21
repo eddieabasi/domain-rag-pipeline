@@ -1,0 +1,44 @@
+# Example Cloud Build pipeline for Cloud Run.
+# This file documents the deploy path. Do not apply it until a project,
+# Artifact Registry repo, and Cloud Run service are intentionally provisioned.
+#
+# Substitutions:
+#   _REGION, _SERVICE, _REPOSITORY
+
+substitutions:
+  _REGION: us-central1
+  _SERVICE: domain-rag-pipeline
+  _REPOSITORY: domain-rag
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+      - --region=${_REGION}
+      - --platform=managed
+      - --no-allow-unauthenticated
+      - --set-env-vars=USE_MOCK_EMBEDDINGS=false,USE_MOCK_GEMINI=false,VERTEX_LOCATION=${_REGION}
+      - --set-secrets=DATABASE_URL=domain-rag-database-url:latest
+      - --add-cloudsql-instances=$PROJECT_ID:${_REGION}:domain-rag-sql
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$SHORT_SHA
+
+options:
+  logging: CLOUD_LOGGING_ONLY
