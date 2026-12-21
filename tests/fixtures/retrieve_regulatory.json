@@ -1,0 +1,7 @@
+{
+  "query": "What consent string is required for EEA advertising traffic?",
+  "top_k": 5,
+  "filters": {
+    "document_type": "regulatory"
+  }
+}
